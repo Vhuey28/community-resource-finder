@@ -1,0 +1,27 @@
+# Example Ingress — replace the host, and make sure an ingress controller
+# (e.g. NGINX) plus cert-manager are installed, or delete this file and
+# expose the Service another way (LoadBalancer / port-forward for local dev).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: community-resource-finder
+  namespace: community-resource-finder
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - resources.example.org
+      secretName: community-resource-finder-tls
+  rules:
+    - host: resources.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: community-resource-finder
+                port:
+                  number: 80

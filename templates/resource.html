@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.name }} — Community Resource Finder{% endblock %}
+
+{% block content %}
+<section class="container detail-page">
+  <p><a href="{{ url_for('index') }}">← Back to search</a></p>
+
+  <h1><span aria-hidden="true">{{ resource.category_icon }}</span> {{ resource.name }}</h1>
+  <p class="detail-org">{{ resource.organization }} · {{ resource.category_label }}</p>
+
+  {% if resource.open_now is true %}<p><span class="badge badge-open">● Open now</span></p>
+  {% elif resource.open_now is false %}<p><span class="badge badge-closed">● Currently closed — see hours</span></p>{% endif %}
+
+  <div class="detail-grid">
+    <div class="detail-main">
+      <p class="detail-desc">{{ resource.description }}</p>
+
+      {% if resource.eligibility %}
+        <h2>Who can use this?</h2>
+        <p>{{ resource.eligibility }}</p>
+      {% endif %}
+
+      {% if resource.tags_list %}
+        <h2>Good for</h2>
+        <ul class="tag-list">
+          {% for t in resource.tags_list %}<li>{{ t }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if resource.languages_list %}
+        <p><strong>Languages:</strong> {{ resource.languages_list | join(', ') }}</p>
+      {% endif %}
+      <p><strong>Cost:</strong> {{ resource.cost }}</p>
+      <p><strong>Service type:</strong> {{ resource.service_type }}</p>
+
+      {% if resource.source_url %}
+        <p class="source-note">Source:
+          <a class="ext-link" href="{{ resource.source_url }}" rel="noopener">{{ resource.source_name or resource.source_url }}</a>
+          — please confirm hours/services on the official site before visiting.
+        </p>
+      {% endif %}
+    </div>
+
+    <aside class="detail-card">
+      <h2>Contact &amp; location</h2>
+      <address>
+        {% if resource.address %}{{ resource.address }}<br>{% endif %}
+        {{ resource.city }}{% if resource.state %}, {{ resource.state }}{% endif %}
+        {{ resource.zip_code }}
+      </address>
+      {% if resource.phone %}
+        <p><a class="btn btn-primary btn-block phone-link" href="tel:{{ resource.phone }}">📞 Call: {{ resource.phone }}</a></p>
+      {% endif %}
+      {% if resource.website %}
+        <p><a class="btn btn-ghost btn-block ext-link" href="{{ resource.website }}" rel="noopener">🌐 Visit official website</a></p>
+      {% endif %}
+      {% if resource.hours_text %}
+        <h3>Hours</h3>
+        <p>{{ resource.hours_text }}</p>
+      {% endif %}
+
+      {% if resource.latitude and resource.longitude %}
+        <div id="detailMap" class="detail-map"
+             data-lat="{{ resource.latitude }}" data-lon="{{ resource.longitude }}"
+             data-name="{{ resource.name }}"></div>
+        <p>
+          <a class="ext-link" href="https://www.openstreetmap.org/directions?to={{ resource.latitude }}%2C{{ resource.longitude }}"
+             rel="noopener">🧭 Get directions (OpenStreetMap)</a>
+          · <a class="ext-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ resource.latitude }},{{ resource.longitude }}"
+               rel="noopener">Google Maps</a>
+        </p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var el = document.getElementById('detailMap');
+    if (!el || typeof L === 'undefined') return;
+    var lat = parseFloat(el.dataset.lat), lon = parseFloat(el.dataset.lon);
+    var map = L.map(el).setView([lat, lon], 14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.marker([lat, lon]).addTo(map).bindPopup(el.dataset.name).openPopup();
+  })();
+</script>
+<script>
+(function () {
+  function openExternal(url) {
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (!w) { window.location.href = url; }
+  }
+  document.querySelectorAll("a.ext-link").forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      openExternal(a.href);
+    });
+  });
+  document.querySelectorAll("a.phone-link").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var num = a.textContent.trim().replace(/^📞\s*Call:\s*/, "");
+      try { if (navigator.clipboard) navigator.clipboard.writeText(num); } catch (e) {}
+      var orig = a.textContent;
+      a.textContent = "📋 Copied: " + num;
+      setTimeout(function () { a.textContent = orig; }, 2000);
+    });
+  });
+})();
+</script>
+{% endblock %}

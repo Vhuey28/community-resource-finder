@@ -1,0 +1,14 @@
+# SQLite data must survive pod restarts. ReadWriteOnce is correct for a
+# single-replica SQLite deployment — see the note in deployment.yaml / README
+# about migrating to Postgres before scaling out horizontally.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+  namespace: community-resource-finder
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

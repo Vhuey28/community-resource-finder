@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Find Free Help Near You — Community Resource Finder{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Find free help near you</h1>
+    <p class="hero-sub">
+      Food banks · shelters · free clinics · jobs · computers &amp; internet ·
+      education · benefits &amp; legal aid — real organizations across the US.
+    </p>
+
+    <form id="searchForm" class="search-card" role="search" aria-label="Search resources">
+      <div class="field field-grow">
+        <label for="q">What do you need?</label>
+        <input id="q" name="q" type="search" autocomplete="off"
+               placeholder="e.g. food pantry, shelter, clinic, free Wi-Fi, ESL…">
+      </div>
+      <div class="field">
+        <label for="zip">ZIP code</label>
+        <input id="zip" name="zip" inputmode="numeric" maxlength="5"
+               placeholder="e.g. 91702" aria-describedby="zipHint">
+        <small id="zipHint">Leave blank to search everywhere</small>
+      </div>
+      <div class="field">
+        <label for="radius">Within</label>
+        <select id="radius" name="radius">
+          <option value="5">5 miles</option>
+          <option value="10">10 miles</option>
+          <option value="25" selected>25 miles</option>
+          <option value="50">50 miles</option>
+          <option value="100">100 miles</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <select id="state" name="state">
+          <option value="">All states</option>
+          {% for s in states %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field search-actions">
+        <button type="submit" class="btn btn-primary btn-lg">🔎 Search</button>
+        <button type="button" id="locateBtn" class="btn btn-ghost" aria-describedby="locateHint">
+          📍 Use my location
+        </button>
+        <small id="locateHint"></small>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="open_now" name="open_now">
+        Only show places open now
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="include_live" name="include_live" checked>
+        🌎 Live nationwide search — also search OpenStreetMap for this ZIP/location
+        <span class="field-hint">(live results are labeled 🌐; verified listings are labeled ✓)</span>
+      </label>
+    </form>
+
+    <p class="quick-links">
+      Popular: <button type="button" class="quick-link" data-q="food bank">food banks</button> ·
+      <button type="button" class="quick-link" data-q="shelter">emergency shelter</button> ·
+      <button type="button" class="quick-link" data-q="library">library computers</button> ·
+      <button type="button" class="quick-link" data-q="ESL">ESL classes</button> ·
+      <button type="button" class="quick-link" data-q="211">dial 2-1-1 referrals</button>
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="section-title">Browse by category</h2>
+  <div class="category-grid" id="categoryGrid" role="group" aria-label="Resource categories">
+    {% for key, meta in categories.items() %}
+      <button type="button" class="category-card" data-category="{{ key }}"
+              aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">{{ meta.icon }}</span>
+        <span class="category-label">{{ meta.label }}</span>
+        <span class="category-blurb">{{ meta.blurb }}</span>
+        <span class="category-count" data-count-for="{{ key }}"></span>
+      </button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container results-section" aria-labelledby="resultsHeading">
+  <div class="results-head">
+    <h2 id="resultsHeading">
+      <span id="resultCount">{{ total }}</span> resources
+      <small id="resultContext"></small>
+    </h2>
+  </div>
+
+  <p id="searchStatus" class="search-status" role="status" aria-live="polite"></p>
+  <p id="autoUpdateNote" class="auto-note" role="status" hidden></p>
+  <p id="searchError" class="search-error" role="alert" hidden></p>
+
+  <div class="results-layout">
+    <div id="mapWrap" class="map-wrap">
+      <div id="map" role="application" aria-label="Map of resource locations"></div>
+      <p class="map-note">🗺️ Map pins (OpenStreetMap) for the results below. If the map doesn't load, the list still works.</p>
+    </div>
+    <div id="resultsList" class="results-list" aria-label="Search results">
+      <p class="loading">Loading resources…</p>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript-note">This finder uses JavaScript for interactive search and the map.
+       Please enable JavaScript, or dial <a href="tel:211">2-1-1</a> for free local referrals available 24/7.</p>
+  </noscript>
+</section>
+
+<section class="container info-grid">
+  <article class="info-card">
+    <h3>🆘 Not sure where to start?</h3>
+    <p>Dial <a href="tel:211"><strong>2-1-1</strong></a> from any phone — a trained
+       specialist will connect you to local food, shelter, healthcare, jobs and more,
+       free and confidential, 24 hours a day, in Spanish and 150+ languages.</p>
+  </article>
+  <article class="info-card">
+    <h3>➕ Know a resource that's missing?</h3>
+    <p><a href="{{ url_for('submit') }}">Suggest it here</a>. Submissions are reviewed
+       by a volunteer before they appear publicly, so listings stay accurate.</p>
+  </article>
+  <article class="info-card">
+    <h3>✅ Real data, with sources</h3>
+    <p>Verified listings link to official websites, clinic coverage comes from
+       HRSA's national health-center dataset, and live results stream from
+       OpenStreetMap for any US ZIP. Always call ahead — hours/services change.</p>
+  </article>
+</section>
+
+<dialog id="detailDialog" class="detail-dialog" aria-labelledby="dialogTitle">
+  <button type="button" id="dialogClose" class="dialog-close" aria-label="Close details">✕</button>
+  <div id="dialogBody"><p>Loading…</p></div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js', v='20261222c') }}"></script>
+{% endblock %}

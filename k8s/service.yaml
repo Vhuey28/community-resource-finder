@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: community-resource-finder
+  namespace: community-resource-finder
+  labels:
+    app: community-resource-finder
+spec:
+  type: ClusterIP
+  selector:
+    app: community-resource-finder
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin — Review Submissions{% endblock %}
+
+{% block content %}
+<section class="container">
+  <h1>🛠️ Moderation queue</h1>
+
+  {% if dev_open %}
+    <p class="flash flash-error">
+      ⚠️ Dev mode: no <code>ADMIN_TOKEN</code> is set, so anyone can open this page.
+      Set the <code>ADMIN_TOKEN</code> environment variable in production and visit
+      <code>/admin?token=YOUR_TOKEN</code>.
+    </p>
+  {% endif %}
+
+  <h2>Pending submissions ({{ pending | length }})</h2>
+  {% if pending %}
+    <div class="admin-list">
+      {% for r in pending %}
+        <article class="admin-card">
+          <h3>{{ r.category_icon }} {{ r.name }}</h3>
+          <p class="admin-meta">
+            {{ r.category_label }} · {{ r.organization or '—' }} ·
+            {{ r.city }}{% if r.state %}, {{ r.state }}{% endif %} {{ r.zip_code }} ·
+            submitted {{ r.created_at }} UTC
+          </p>
+          <p>{{ r.description }}</p>
+          <p class="admin-meta">
+            {% if r.address %}📍 {{ r.address }} · {% endif %}
+            {% if r.phone %}📞 {{ r.phone }} · {% endif %}
+            {% if r.website %}🌐 <a href="{{ r.website }}" rel="noopener">{{ r.website }}</a> · {% endif %}
+            {% if r.hours_text %}🕐 {{ r.hours_text }} · {% endif %}
+            {% if r.eligibility %}Eligibility: {{ r.eligibility }} · {% endif %}
+            {% if r.submitter_contact %}Submitter contact: {{ r.submitter_contact }}{% endif %}
+          </p>
+          <form method="post" action="{{ url_for('admin_action', resource_id=r.id, action='approve') }}" class="admin-actions">
+            {% if request.args.get('token') %}<input type="hidden" name="admin_token" value="{{ request.args.get('token') }}">{% endif %}
+            <button type="submit" class="btn btn-primary">✅ Approve &amp; publish</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_action', resource_id=r.id, action='reject') }}" class="admin-actions">
+            {% if request.args.get('token') %}<input type="hidden" name="admin_token" value="{{ request.args.get('token') }}">{% endif %}
+            <button type="submit" class="btn btn-danger">🗑️ Reject</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>🎉 Nothing waiting — new community suggestions will appear here.</p>
+  {% endif %}
+
+  <h2>Recently published</h2>
+  <ul class="recent-list">
+    {% for r in recent %}
+      <li>{{ r.category_icon }} <a href="{{ url_for('resource_detail', resource_id=r.id) }}">{{ r.name }}</a>
+          <small>— {{ r.city }}{% if r.state %}, {{ r.state }}{% endif %}</small></li>
+    {% else %}
+      <li>No published resources yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

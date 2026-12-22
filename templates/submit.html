@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Submit a Resource — Community Resource Finder{% endblock %}
+
+{% block content %}
+<section class="container narrow">
+  <h1>➕ Suggest a resource</h1>
+  <p>Know a food pantry, shelter, clinic, job program, computer lab, class or other
+     free resource that's missing? Tell us about it. A volunteer reviews every
+     suggestion before it appears publicly, which keeps listings accurate.</p>
+  <p class="hint-box">💡 Tip: please link the organization's official website so we can
+     verify addresses, phone numbers and hours.</p>
+
+  <form method="post" action="{{ url_for('submit') }}" class="form-card">
+    <!-- Honeypot (hidden from humans) -->
+    <div class="hp-field" aria-hidden="true">
+      <label>Leave this field empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="field">
+      <label for="name">Resource / program name *</label>
+      <input id="name" name="name" required value="{{ form.get('name','') }}"
+             placeholder="e.g. Azusa Food Pantry — Saturdays">
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="organization">Organization (if different)</label>
+        <input id="organization" name="organization" value="{{ form.get('organization','') }}">
+      </div>
+      <div class="field">
+        <label for="category">Category *</label>
+        <select id="category" name="category" required>
+          <option value="">Choose…</option>
+          {% for key, meta in categories.items() %}
+            <option value="{{ key }}" {% if form.get('category') == key %}selected{% endif %}>
+              {{ meta.icon }} {{ meta.label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">What help does it offer? *</label>
+      <textarea id="description" name="description" rows="4" required
+                placeholder="Describe the services, who it's for, and any requirements (ID, appointment, etc.)…">{{ form.get('description','') }}</textarea>
+    </div>
+
+    <fieldset>
+      <legend>Location</legend>
+      <div class="field">
+        <label for="address">Street address</label>
+        <input id="address" name="address" value="{{ form.get('address','') }}" placeholder="123 Main St.">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="city">City *</label>
+          <input id="city" name="city" required value="{{ form.get('city','') }}">
+        </div>
+        <div class="field field-sm">
+          <label for="state">State *</label>
+          <input id="state" name="state" required maxlength="2" value="{{ form.get('state','') }}" placeholder="CA">
+        </div>
+        <div class="field field-sm">
+          <label for="zip_code">ZIP</label>
+          <input id="zip_code" name="zip_code" inputmode="numeric" maxlength="5" value="{{ form.get('zip_code','') }}">
+        </div>
+      </div>
+      <p class="field-hint">We use the ZIP to place the resource on the map automatically. You can also give exact coordinates below (advanced).</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="latitude">Latitude (optional)</label>
+          <input id="latitude" name="latitude" inputmode="decimal" value="{{ form.get('latitude','') }}" placeholder="34.1340">
+        </div>
+        <div class="field">
+          <label for="longitude">Longitude (optional)</label>
+          <input id="longitude" name="longitude" inputmode="decimal" value="{{ form.get('longitude','') }}" placeholder="-117.9080">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contact &amp; details</legend>
+      <div class="form-row">
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" value="{{ form.get('phone','') }}" placeholder="(626) 555-0100">
+        </div>
+        <div class="field">
+          <label for="website">Official website</label>
+          <input id="website" name="website" type="url" value="{{ form.get('website','') }}" placeholder="https://…">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="source_url">Source / verification link</label>
+          <input id="source_url" name="source_url" type="url" value="{{ form.get('source_url','') }}" placeholder="Official page listing hours/address">
+        </div>
+        <div class="field">
+          <label for="service_type">Service type</label>
+          <select id="service_type" name="service_type">
+            <option value="in-person">In person</option>
+            <option value="online">Online</option>
+            <option value="phone">By phone</option>
+            <option value="hybrid">Hybrid (in-person + online/phone)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="hours_text">Hours (as text)</label>
+        <input id="hours_text" name="hours_text" value="{{ form.get('hours_text','') }}"
+               placeholder="e.g. Mon–Fri 9 AM–5 PM, Sat 10 AM–2 PM">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="eligibility">Eligibility / requirements</label>
+          <input id="eligibility" name="eligibility" value="{{ form.get('eligibility','') }}"
+                 placeholder="e.g. Anyone; bring photo ID; appointment required">
+        </div>
+        <div class="field">
+          <label for="timezone">Timezone</label>
+          <select id="timezone" name="timezone">
+            <option value="America/Los_Angeles">Pacific (CA/WA/OR…)</option>
+            <option value="America/Phoenix">Arizona</option>
+            <option value="America/Denver">Mountain</option>
+            <option value="America/Chicago">Central</option>
+            <option value="America/New_York">Eastern</option>
+            <option value="Pacific/Honolulu">Hawaii</option>
+            <option value="America/Anchorage">Alaska</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="tags">Keywords (comma-separated)</label>
+          <input id="tags" name="tags" value="{{ form.get('tags','') }}" placeholder="food pantry, walk-in, Spanish">
+        </div>
+        <div class="field">
+          <label for="languages">Languages offered</label>
+          <input id="languages" name="languages" value="{{ form.get('languages','') }}" placeholder="English, Spanish">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="submitter_contact">Your contact (optional, never shown publicly)</label>
+      <input id="submitter_contact" name="submitter_contact" value="{{ form.get('submitter_contact','') }}"
+             placeholder="Email or phone so we can ask follow-up questions">
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg btn-block">Send for review →</button>
+    <p class="field-hint">No account needed. Submissions go to a <a href="{{ url_for('admin') }}">moderation queue</a> first.</p>
+  </form>
+</section>
+{% endblock %}

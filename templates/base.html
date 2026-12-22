@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find free local help — food banks, shelters, free clinics, jobs, computers & internet, education and more. Real organizations, searchable by ZIP anywhere in the US.">
+  <title>{% block title %}Community Resource Finder — Find Free Help Near You{% endblock %}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261222c') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-icon" aria-hidden="true">🤝</span>
+        <span class="brand-text">
+          <strong>Community Resource Finder</strong>
+          <small>Free help, near you — anywhere in the US</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="{{ url_for('index') }}">Find Resources</a>
+        <a href="{{ url_for('submit') }}">＋ Submit a Resource</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="crisis-bar" role="note">
+    <div class="container">
+      🚨 In crisis or immediate danger? Call <a href="tel:911"><strong>911</strong></a>.
+      For mental-health crisis support, call or text <a href="tel:988"><strong>988</strong></a> (US Suicide &amp; Crisis Lifeline).
+      For any kind of local help, dial <a href="tel:211"><strong>2-1-1</strong></a> — free, confidential, 24/7.
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <p class="flash flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>🤝 Community Resource Finder</strong>
+        <p>Built with Python&nbsp;· Flask&nbsp;· SQLite — every listing is a real
+           organization with a source link. Hours and services can change:
+           please call or check the official website before visiting.</p>
+      </div>
+      <div>
+        <strong>Quick help</strong>
+        <ul>
+          <li><a href="tel:211">Dial 2-1-1</a> — local help, 24/7</li>
+          <li><a href="https://www.211.org" rel="noopener">211.org</a></li>
+          <li><a href="{{ url_for('submit') }}">Suggest a missing resource</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong>For organizers</strong>
+        <ul>
+          <li><a href="{{ url_for('admin') }}">Review submissions (admin)</a></li>
+          <li><a href="/healthz">System status</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

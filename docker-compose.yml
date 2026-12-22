@@ -1,0 +1,19 @@
+# Local development / demo stack:  docker compose up --build
+services:
+  web:
+    build: .
+    ports:
+      - "5000:8080"
+    environment:
+      # Generate a real secret before deploying anywhere public!
+      SECRET_KEY: "dev-secret-change-me"
+      # Set ADMIN_TOKEN to protect /admin in any shared environment.
+      ADMIN_TOKEN: "${ADMIN_TOKEN:-}"
+      DATABASE_PATH: "/app/data/resources.db"
+    volumes:
+      # SQLite lives here so approved submissions survive container restarts.
+      - resource-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  resource-data:

@@ -1,0 +1,17 @@
+# Apply the whole stack with:
+#   kubectl apply -k k8s/
+# (Create the app-secrets Secret first — see secret.example.yaml.)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: community-resource-finder
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  # secret.example.yaml is NOT included on purpose — create a real Secret.
+  # hpa.yaml is NOT included until the app moves off single-writer SQLite.

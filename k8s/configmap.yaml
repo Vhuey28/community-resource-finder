@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: community-resource-finder
+data:
+  PORT: "8080"
+  DATABASE_PATH: "/app/data/resources.db"
+  # Set to "1" only for debugging — never in production.
+  FLASK_DEBUG: ""
